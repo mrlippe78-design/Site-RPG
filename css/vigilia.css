@@ -1,0 +1,72 @@
+/* Millennium — Vigília. Add after all legacy styles. */
+:root,.app-shell {
+  --vigilia-ink:#101216;--vigilia-rail:#15191d;--vigilia-panel:#1b2024;
+  --vigilia-high:#23292d;--vigilia-line:#3b4649;--vigilia-text:#f4e9d5;
+  --vigilia-muted:#c1bbb0;--vigilia-gold:#efbc75;--vigilia-moss:#a3d6bf;
+  --color-bg-canvas:var(--vigilia-ink);--color-bg-surface:var(--vigilia-panel);
+  --color-bg-elevated:var(--vigilia-high);--color-border-subtle:var(--vigilia-line);
+  --color-text-primary:var(--vigilia-text);--color-text-secondary:var(--vigilia-muted);
+  --color-accent-hero:var(--vigilia-gold);--color-accent-interface:var(--vigilia-moss);
+  --font-family-body:system-ui,"Segoe UI",sans-serif;--radius-lg:8px;--radius-md:6px;
+  --bg:var(--vigilia-ink);--panel:var(--vigilia-panel);--panel-2:var(--vigilia-high);
+  --line:var(--vigilia-line);--text:var(--vigilia-text);--muted:var(--vigilia-muted);
+  --gold:var(--vigilia-gold);--blue:var(--vigilia-moss);--gold-2:#ffe0a5;
+}
+body {min-width:0;background:#101216;color:var(--vigilia-text);font-family:var(--font-family-body)}
+.app-shell {background:linear-gradient(135deg,#1b211f 0%,#101216 36rem)}
+.app-shell::before {display:none}
+.app-shell .sidebar {background:#15191d;border-color:var(--vigilia-line);box-shadow:none;backdrop-filter:none}
+.app-shell .sidebar::after {display:none}
+.app-shell .sidebar .brand {border-inline-start:3px solid var(--vigilia-gold);background:#1b2024;box-shadow:none;border-radius:4px}
+.app-shell .brand-mark {color:var(--vigilia-gold);border-color:var(--vigilia-gold);background:#272522}
+.app-shell .nav-group-label {color:var(--vigilia-muted);letter-spacing:.12em;font:700 .7rem/1.4 system-ui,sans-serif;text-transform:uppercase}
+.app-shell .nav-item {border-radius:5px;min-height:2.75rem;transition:background .14s}
+.app-shell .nav-item:hover {background:#272f31}
+.app-shell .nav-item:is(.active,[aria-current="page"]) {background:#293531;color:#eaf7ef;border-inline-start:3px solid var(--vigilia-moss)}
+.app-shell .topbar {background:#15191d;border-color:var(--vigilia-line);backdrop-filter:none}
+.app-shell .main-title,.app-shell h1,.app-shell h2,.app-shell h3 {color:var(--vigilia-text)}
+.app-shell #viewTitle {font-size:clamp(1.4rem,3vw,2.2rem);letter-spacing:.02em}
+.app-shell :is(.eyebrow,.profile-main-title) {color:var(--vigilia-gold)}
+.app-shell :is(.panel,.chat-panel,.vivid-card,.vivid-session) {background:var(--vigilia-panel);border-color:var(--vigilia-line);border-radius:8px;box-shadow:none;min-width:0}
+.app-shell :is(.primary-button,.primary-button.intense),.auth-aurora .auth-submit {background:var(--vigilia-gold);color:#242019;border:1px solid #ffd59c;border-radius:4px;box-shadow:0 2px #8a6338;text-shadow:none;font-weight:700}
+.app-shell :is(.primary-button,.primary-button.intense):hover,.auth-aurora .auth-submit:hover {background:#ffcd8a;color:#242019}
+.app-shell :is(.secondary-button,.ghost-button,.tab) {border-radius:5px}
+.app-shell :is(button,a,input,textarea,select,summary):focus-visible,.auth-aurora :is(button,a,input):focus-visible {outline:2px solid #ffe0a5;outline-offset:3px}
+.app-shell :is(input,textarea,select) {background:#131719;color:#f4e9d5;border-color:#566560;border-radius:4px}
+.app-shell :is(input,textarea)::placeholder {color:#aaa89f}
+.app-shell :is(.tag,.season-chip) {background:#27332d;color:#d7efe3;border-color:#627e71;border-radius:4px}
+.app-shell :is(.monster-roster-card,.monster-team-unit,.monster-mode-card,.profile-companion-card,.monster-reward-card) {background:#202829;border-color:#465550;box-shadow:none;border-radius:6px}
+.app-shell :is(.monster-team-unit,.profile-companion-card,.monster-reward-card) img {image-rendering:pixelated}
+.app-shell :is(.monster-team-strip,.profile-companion-grid,.monster-mode-grid,.origin-select-grid) > * {min-width:0}
+.app-shell .monster-mode-card,.app-shell .vivid-card {border-block-start:2px solid var(--vigilia-moss)}
+.app-shell .origin-completion-panel,.app-shell .onboarding-ritual {border-block-start:2px solid var(--vigilia-gold)}
+.app-shell .profile-protagonist {border:1px solid var(--vigilia-line);border-block-end:3px solid #b38c58;border-radius:8px;background:#1a2022}
+.app-shell .profile-protagonist-veil {background:linear-gradient(90deg,#101618 0%,#101618d9 45%,#10161877 100%)}
+.app-shell .profile-data-panel {border-block-start:2px solid #51635c}
+.app-shell :is(.profile-protagonist-description,.profile-hero-ledger dd,.message-identity small) {color:var(--vigilia-muted)}
+.app-shell .profile-tabs .tab[aria-selected="true"] {border-block-end:2px solid var(--vigilia-gold);color:var(--vigilia-gold);background:#242a28}
+.app-shell .chat-mode-switch {padding:4px;background:#141819;border-color:var(--vigilia-line);border-radius:6px}
+.app-shell .chat-mode-switch button {border-radius:4px}
+.app-shell .chat-mode-switch button.active {color:#effbf5;background:#304238;border-color:#718e7e}
+.app-shell .chat-panel .direct-chat {background:#15191d;border-color:var(--vigilia-line);border-radius:6px;min-width:0}
+.app-shell .direct-chat-head {background:#26312b;border-color:var(--vigilia-line);padding-inline:12px;border-radius:5px 5px 0 0}
+.app-shell .message-head {gap:.6rem;align-items:center}
+.app-shell .message-author {color:#eac893}
+.app-shell .message-avatar {border-color:#6c8477;border-radius:7px;background:#202c28}
+.app-shell :is(.chat-panel,.direct-chat,.message-head,.message-identity) {overflow-wrap:anywhere}
+.app-shell .chat-panel > .scroll-list {border-color:#465550;overscroll-behavior:contain;scrollbar-color:#75877f transparent}
+.auth-aurora .auth-card {background:#171d1d;border:1px solid #4f5c57;border-radius:8px;box-shadow:none}
+.auth-aurora .auth-copy :is(h1,.auth-kicker) {color:#f4e9d5}
+.auth-aurora .auth-access-column {background:#111617}
+.auth-aurora .auth-field input {background:#131719;border-color:#566560}
+.app-shell .mobile-bottom-nav {background:#15191d;border-color:#50615b;backdrop-filter:none}
+@media (max-width:700px) {
+  .app-shell :is(.panel,.chat-panel,.vivid-card,.vivid-session) {border-radius:6px}
+  .app-shell :is(.chat-mode-switch,.profile-tabs) {max-width:100%}
+  .app-shell .chat-mode-switch button {min-height:2.75rem;white-space:normal}
+  .app-shell .monster-team-strip {display:flex;overflow-x:auto;scrollbar-width:thin}
+  .app-shell .monster-team-strip > * {flex:0 0 7rem}
+  .app-shell .profile-protagonist-veil {background:linear-gradient(0deg,#101618 4%,#101618ef 48%,#10161878)}
+  .app-shell .profile-protagonist-heading {overflow-wrap:anywhere}
+}
+@media (prefers-reduced-motion:reduce) {.app-shell .nav-item {transition:none}}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" shape-rendering="crispEdges">
+<title>Selo da Vigília</title>
+<path fill="#13171a" d="M12 4h40v4h4v4h4v40h-4v4h-4v4H12v-4H8v-4H4V12h4V8h4z"/>
+<path fill="#3c4743" d="M12 8h40v4h4v40h-4v4H12v-4H8V12h4zM12 12v40h40V12z" fill-rule="evenodd"/>
+<path fill="#efbc75" d="M28 12h8v4h4v4h4v4h4v24h-8V28h-4v-4h-8v4h-4v20h-8V24h4v-4h4v-4h4z"/>
+<path fill="#836043" d="M16 44h8v4h-8zm24 0h8v4h-8zM24 20h4v4h-4zm12 0h4v4h-4z"/>
+<path fill="#a3d6bf" d="M30 28h4v6h4v4h-4v8h-4v-8h-4v-4h4z"/>
+<path fill="#d6e7dc" d="M30 34h4v4h-4z"/>
+<path fill="#efbc75" d="M12 50h40v2H12z"/>
+</svg>

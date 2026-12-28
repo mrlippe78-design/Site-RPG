@@ -17,7 +17,8 @@ const MAX_DATA_ENTRIES = 40;
 const REQUIRED_SHELL = [
   "./",
   "./index.html",
-  "./css/vigilia.css",
+  "./css/vigilia.css?v=1",
+  "./assets/vigilia-selo.svg",
   `./millennium-security-config.js?v=${MILLENNIUM_BUILD}`,
   `./millennium-security-bootstrap.js?v=${MILLENNIUM_BUILD}`,
   `./build-info.js?v=${MILLENNIUM_BUILD}`,
