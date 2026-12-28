@@ -1,4 +1,8 @@
 
+import {PETS,LANES,MAX_TURNS,startTrial,stepTrial} from "./expedition.mjs";
+import {CONTRACTS,count,medals,recordVictory,claimContract} from "./journey.mjs";
+import {PET_ART} from "./pet-art.mjs";
+let trial=null, serial=0;
 const KEY="limiar.rpg.v1", CHAT="limiar.salao.v1";
 const el=document.querySelector("#view"), note=document.querySelector("#announce");
 const origins=["Vigia do Passo","Nascido das Salinas","Errante do Pinhal"], affinities=["Brasa","Maré","Pedra","Vento"];
@@ -12,6 +16,7 @@ const head=(t,d)=>'<h1>'+t+'</h1><p class="muted">'+d+'</p>';
 const link=(t,r)=>'<a class="btn" href="#'+r+'">'+t+'</a>';
 const opts=a=>'<option value="">Escolha</option>'+a.map(x=>'<option>'+esc(x)+'</option>').join("");
 const views={
+pets,
 salao(p){
  const m=mget().filter(x=>x?.channel==="fogareiro"&&typeof x.text==="string").slice(-40);
  return head("Chat","Uma sala de conversa. O histórico desta prévia fica no navegador.")+
@@ -34,10 +39,10 @@ ranking(p){
 },
 perfil(p){
  return head("Perfil",p?"Sua ficha na fronteira.":"Crie seu personagem para preencher o perfil.")+
- '<section class="panel">'+(p?'<h2>'+esc(p.name)+'</h2><p>Origem: '+esc(p.origin)+'</p><p>Afinidade: '+esc(p.affinity)+'</p>'+(p.bio?'<p>'+esc(p.bio)+'</p>':''):link("Criar personagem","ficha"))+'</section>';
+ '<section class="panel">'+(p?'<h2>'+esc(p.name)+'</h2><p>Origem: '+esc(p.origin)+'</p><p>Afinidade: '+esc(p.affinity)+'</p>'+(p.bio?'<p>'+esc(p.bio)+'</p>':'')+journal(p):link("Criar personagem","ficha"))+'</section>';
 },
 codex(){
- return head("Códex","O essencial para conhecer o mundo e montar sua ficha.")+'<section class="panel">'+[
+ return head("Códex","O essencial para conhecer o mundo e montar sua ficha.")+'<section class="panel"><label>Buscar no Códex<input type="search" id="codex-search" placeholder="Ex.: afinidades ou origens"></label><p id="codex-empty" class="muted" hidden>Nenhuma entrada encontrada.</p>'+[
  ["O Limiar","É a fronteira entre as estradas conhecidas e terras que nenhum mapa consegue fixar. Quem atravessa é chamado de errante."],
  ["Origens","Vigias guardam o Passo. Nascidos das Salinas conhecem os caminhos costeiros. Errantes do Pinhal aprenderam a viver entre as árvores."],
  ["Afinidades","Brasa, Maré, Pedra e Vento são marcas do personagem. Você escolhe uma na criação. Não há sorteios nem troca posterior."],
@@ -51,6 +56,14 @@ function render(focus=false){
  el.innerHTML=views[r](pget());const m=el.querySelector(".messages");if(m)m.scrollTop=m.scrollHeight;
  if(focus)el.focus();
 }
+el.addEventListener("input",e=>{
+ if(e.target.id!=="codex-search")return;
+ const norm=x=>x.normalize("NFD").replace(/\p{Diacritic}/gu,"").toLocaleLowerCase("pt-BR");
+ const q=norm(e.target.value.trim()), entries=[...el.querySelectorAll("details")];
+ for(const entry of entries)entry.hidden=!norm(entry.textContent).includes(q);
+ el.querySelector("#codex-empty").hidden=entries.some(entry=>!entry.hidden);
+});
+el.addEventListener("click",handlePlay);
 document.querySelector(".skip").addEventListener("click",e=>{e.preventDefault();el.focus()});
 window.addEventListener("hashchange",()=>render(true));
 window.addEventListener("storage",e=>{
@@ -71,4 +84,44 @@ el.addEventListener("submit",e=>{
   if(save(CHAT,[...mget(),{channel:"fogareiro",author:p.name,text}].slice(-90))){render();el.querySelector("textarea")?.focus();note.textContent="Mensagem registrada."}
  }
 });
+
+
+const petName=id=>PETS.find(x=>x.id===id);
+const btn=(text,key,value,disabled=false)=>'<button type="button" data-'+key+'="'+value+'"'+(disabled?' disabled':'')+'>'+text+'</button>';
+function journal(p){
+ return '<details><summary>Jornada e missões</summary><p>Vitórias registradas: '+count(p.wins)+'.</p>'+
+ CONTRACTS.map(c=>'<p>'+c.title+': '+Math.min(count(p.wins),c.goal)+'/'+c.goal+' · '+c.coins+' marcos</p>'+
+ (p.claimed?.includes(c.id)?'<p>Recompensa recebida.</p>':btn('Resgatar '+c.title,'claim',c.id,count(p.wins)<c.goal))).join("")+
+ '</details><details><summary>Inventário</summary><p>Marcos: '+count(p.coins)+'.</p><p>'+(medals(p).join(" · ")||"Nenhum item conquistado.")+'</p></details>';
+}
+function pets(p){
+ const title=head("Pets","Escolha um companheiro e leve-o à Sentinela. Sua afinidade não muda.");
+ if(!p)return title+'<section class="panel">'+link("Criar personagem","ficha")+'</section>';
+ const active=petName(p.pet);
+ return title+'<div class="pet-grid">'+PETS.map(x=>'<article class="panel pet"><img src="'+PET_ART[x.id]+'" alt="" width="84" height="84"><h2>'+x.name+'</h2><p>'+x.description+'</p><p class="muted">Vínculo: '+count(p.bondXp?.[x.id])+' XP</p>'+btn(x===active?"Pet ativo":"Escolher "+x.name,"pet",x.id,x===active)+'</article>').join("")+
+ '</div>'+(active?'<section class="panel" aria-label="Prova da Sentinela"><h2>Prova da Sentinela</h2>'+battle(active,p)+'</section>':'');
+}
+function battle(pet,p){
+ const t=trial?.state;
+ if(!t||t.petId!==pet.id)return '<p>Três faixas, '+MAX_TURNS+' turnos. Leia o aviso antes de agir.</p>'+btn("Iniciar prova","play","start");
+ if(t.status!=="playing")return '<p class="result">'+(t.status==="won"?(p.lastWin===trial.id?"Vitória! +10 XP de vínculo.":"Vitória, mas o navegador não gravou a recompensa."):"A Sentinela segurou a passagem.")+'</p>'+btn("Tentar de novo","play","start");
+ return '<p>'+pet.name+': '+t.hp+' PV · Sentinela: '+t.enemyHp+' PV · Energia: '+t.energy+'/4</p><p class="hint">Turno '+t.turn+'/'+MAX_TURNS+' · '+t.cue.kind+' ('+t.cue.damage+' de dano)</p><div class="choice">'+
+ LANES.map((x,i)=>btn(x+(i===t.lane?" · atual":"")+(t.cue.lanes.includes(i)?" · perigo":""),"lane",i,Math.abs(i-t.lane)!==1)).join("")+
+ '</div><div class="choice">'+btn("Atacar","play","strike")+btn("Defender","play","guard")+btn(pet.skillName+" (2 energia)","play","skill",t.energy<2)+'</div>'+
+ (t.log.length?'<p class="muted">'+esc(t.log.at(-1).text)+'</p>':"");
+}
+function handlePlay(e){
+ const b=e.target.closest("button");if(!b||b.disabled)return;
+ const p=pget();if(!p)return;
+ const {claim,pet,play,lane}=b.dataset;
+ if(claim){const next=claimContract(p,claim);if(next===p||!save(KEY,next))return;render();el.querySelector("details")?.setAttribute("open","");el.querySelector("summary")?.focus();note.textContent="Recompensa recebida.";return;}
+ if(pet){if(!petName(pet)||!save(KEY,{...p,pet}))return;trial=null;render();el.querySelector('[data-play=start]')?.focus();return;}
+ if(play==="start"&&petName(p.pet)){trial={id:Date.now()+"-"+(++serial)+"-"+Math.random().toString(36).slice(2),state:startTrial(p.pet)};render();el.querySelector('[data-play=strike]')?.focus();return;}
+ if((play||lane!=null)&&trial?.state.petId===p.pet&&trial.state.status==="playing"){
+  const next=stepTrial(trial.state,lane!=null?{type:"move",lane:Number(lane)}:{type:play});if(next===trial.state)return;
+  trial.state=next;if(next.status==="won")save(KEY,recordVictory(p,trial.id));
+  render();(el.querySelector('[data-play="'+play+'"]:not(:disabled)')??el.querySelector("[data-play]:not(:disabled)"))?.focus();
+  note.textContent=next.status==="won"?"Vitória.":next.log.at(-1)?.text??"";
+ }
+}
 render();

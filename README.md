@@ -1,11 +1,11 @@
 # Limiar RPG
 
-Abra **Abrir-Limiar.html** com dois cliques. Não requer instalação, terminal nem localhost. Use o mesmo arquivo, na mesma pasta e no mesmo navegador: dados do localhost ficam separados.
+Abra **Abrir-Limiar.html** com dois cliques. Não precisa instalar nada nem abrir localhost. Use o mesmo navegador e mantenha o arquivo no mesmo lugar para acessar o registro local.
 
-O menu tem só Chat, Criar personagem, Ranking, Perfil e Códex. A afinidade é fixa. A prova e os companheiros da primeira versão não aparecem na interface; o motor anterior permanece no repositório.
+O menu contém Chat, Criar personagem, Pets, Ranking, Perfil e Códex. Escolha uma afinidade fixa e um companheiro; vença a prova para ganhar XP de vínculo. Em **Perfil**, abra **Jornada e missões** para resgatar recompensas e **Inventário** para conferi-las. O chat e o ranking são locais, sem login, dados importados ou conexão com Firebase.
 
-A prévia salva ficha e mensagens no navegador. O ranking mostra apenas o personagem local; não há login, chat entre jogadores nem ligação com o Firebase.
+[Mapa da reconstrução do Millennium](RECONSTRUCAO.md): funcionalidades de referência, destinos e testes. O projeto original não foi modificado.
 
 ## Desenvolvimento
 
-Rode `node build-offline.cjs` depois de editar o HTML, CSS ou JavaScript para atualizar a página portátil. O servidor opcional pode ser iniciado com `node preview.cjs` e os testes da prova anterior com `node --test tests/expedition.test.mjs`.
+Execute `node build-offline.cjs` para recriar o arquivo portátil. Rode `node --test tests/*.test.mjs` para testar regras de prova e recompensas. O servidor local de desenvolvimento é opcional: `node preview.cjs`.
