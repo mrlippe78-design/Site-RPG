@@ -1,0 +1,51 @@
+diff --git a/firestore.rules b/firestore.rules
+index 40f7c0f..539b8ca 100644
+--- a/firestore.rules
++++ b/firestore.rules
+@@ -589,11 +589,28 @@ service cloud.firestore {
+         && safeInitialEconomy(data);
+     }
+ 
++    // This guard applies to both normal saves and economy receipts.
++    function validOwnerAffinityUpdate() {
++      let before = resource.data.get("affinityId", "");
++      let after = request.resource.data.get("affinityId", "");
++      return request.resource.data.get("affinitySnapshot", {}) == resource.data.get("affinitySnapshot", {})
++        && request.resource.data.get("rollHistory", []) == resource.data.get("rollHistory", [])
++        && request.resource.data.get("totalRolls", 0) == resource.data.get("totalRolls", 0)
++        && (after == before || (
++          before == ""
++          && resource.data.get("creationLocked", false) == false
++          && request.resource.data.get("creationLocked", false) == true
++          && request.resource.data.get("technicalCreationComplete", false) == true
++          && after in ["fogo", "agua", "terra", "ar"]
++        ));
++    }
++
+     function technicalCreationUpdate() {
+       let data = request.resource.data;
+       let changed = data.diff(resource.data).affectedKeys();
+       return resource.data.creationLocked == false
+         && data.creationLocked == true
++        && data.get("affinityId", "") != ""
+         && validBase(data.base)
+         && validAttributeRuleMarker(data)
+         && shortText(data.playerName, 80)
+@@ -602,7 +619,7 @@ service cloud.firestore {
+         && shortText(data.classId, 80)
+         && changed.hasOnly([
+           "playerName", "displayName", "characterName", "characterAge", "pronouns",
+-          "originType", "apparentAge", "realAge", "raceId", "classId", "kingdomId",
++          "originType", "apparentAge", "realAge", "raceId", "classId", "affinityId", "kingdomId",
+           "regionId", "cultureId", "culture", "professionId", "profession",
+           "customCultureName", "customCultureSummary", "customProfessionName", "customProfessionSummary",
+           "currentLocation", "characterDescription", "avatarUrl", "bannerUrl",
+@@ -1162,7 +1179,7 @@ service cloud.firestore {
+         || (isAdmin()
+           && request.resource.data.ownerId == uid
+           && validAudit(request.resource.data.lastAuditId, uid));
+-      allow update: if (own(uid) && accountIsActive() && (
++      allow update: if (own(uid) && accountIsActive() && validOwnerAffinityUpdate() && (
+           characterEconomyMarkerChanged()
+             ? (ownerEconomyAtomicUpdate(uid) || ownerSparkEconomyUpdate())
+             : ownerCharacterUpdate()

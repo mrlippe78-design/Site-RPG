@@ -681,7 +681,7 @@ const DEFAULT_CONTENT = {
     { id: "criacao-personagem", name: "Criação de personagem", order: 1, summary: "Defina nome, raça, classe, história, atributos e perfil público antes de começar.", full: "A primeira ficha salva trava raça, classe e atributos base. Depois disso, pontos novos entram apenas por evolução aprovada pelo Oráculo." },
     { id: "atributos-testes", name: "Atributos e testes", order: 2, summary: "FOR, VEL, HAB, RES e POD orientam testes, combate e resistência.", full: "O Oráculo define dificuldade, bônus e consequências. Itens, afinidades, títulos e efeitos temporários podem alterar os totais." },
     { id: "combate", name: "Combate", order: 3, summary: "Combate acontece fora do site, mas ficha, inventário e técnicas ficam registrados aqui.", full: "Use o site como apoio de consulta. Mudanças de poder, técnica, item raro e recompensa dependem de validação do Oráculo." },
-    { id: "afinidades", name: "Afinidades", order: 4, summary: "Afinidades vêm da roleta e podem gerar anúncios quando forem raras.", full: "A roleta usa categorias, pesos, pity e eventos configurados pelo Oráculo. XP não vem de giros." },
+    { id: "afinidades", name: "Afinidades", order: 4, summary: "A afinidade é escolhida na criação do personagem.", full: "Personagens antigos preservam a afinidade que já registraram." },
     { id: "poderes-tecnicas", name: "Poderes e técnicas", order: 5, summary: "Cada player começa com um slot de poder base e cria técnicas a partir dele.", full: "Novos poderes exigem slot liberado pelo Oráculo. Técnicas e poderes podem receber pedido de nerf antes da aprovação." },
     { id: "treino-evolucao", name: "Treino e evolução", order: 6, summary: "XP vem de treinos e missões aprovados.", full: "O player relata treino ou conclui missão. O Oráculo aprova, define XP, PO, essências e recompensas." },
     { id: "missoes-semanais", name: "Missões semanais", order: 7, summary: "Missões resetam segunda 00:00 e podem ser recicladas pelo Oráculo.", full: "O player escolhe a missão, marca conclusão e aguarda validação. Guildas têm missões próprias mais difíceis." },
@@ -911,13 +911,14 @@ function mergeCanonicalRaceCatalog(entries = []) {
   return [...canonical, ...extras];
 }
 
+const STARTER_AFFINITIES = Object.freeze(["fogo", "agua", "terra", "ar"]);
+
 const PLAYER_NAVIGATION = [
     { id: "player-home", label: "Início", icon: "⌂" },
     { id: "profile", label: "Perfil", icon: "◈" },
     { id: "character", label: "Personagem", icon: "✎" },
     { id: "character-life", label: "Dar Vida", icon: "✧" },
     { id: "creations", label: "Criações", icon: "⌁" },
-    { id: "roulette", label: "Afinidade", icon: "✦" },
     { id: "gacha", label: "Invocação", icon: "◇" },
     { id: "monsters", label: "Monstros", icon: "◆" },
     { id: "minigames", label: "Minigames", icon: "▣" },
@@ -1057,7 +1058,7 @@ const state = {
   expandedAttribute: "for",
   gachaTab: "monsters",
   vaultTab: "all",
-  minigameTab: "quick",
+  minigameTab: "challenges",
   minigameDifficulty: "facil",
   minigameLevel: 1,
   activeAimSession: null,
@@ -1218,7 +1219,7 @@ function dataEconomyEnabled() {
 
 const NAV_GROUPS = {
   player: [
-    { label: "Obrigatório", ids: ["character", "roulette", "missions", "chat"] },
+    { label: "Obrigatório", ids: ["character", "monsters", "minigames", "chat"] },
     { label: "Recomendado", ids: ["character-life", "creations", "guild", "cultures", "professions"] },
     { label: "Opcional", ids: ["player-home", "profile", "codex", "help", "gacha", "inventory", "grimoire", "market", "pass", "ranking", "hall", "diary"] },
     { label: "Lazer", ids: ["minigames"] },
@@ -1228,7 +1229,7 @@ const NAV_GROUPS = {
     { label: "Núcleo de decisão", ids: ["admin-home", "admin-users", "admin-requests", "admin-reports"] },
     { label: "Registros do mundo", ids: ["admin-content", "admin-rewards", "admin-economy", "admin-mail"] },
     { label: "Observação e crise", ids: ["admin-ops", "admin-chat", "admin-missions", "admin-settings"] },
-    { label: "Jogador · Obrigatório", ids: ["character", "roulette", "missions", "chat"] },
+    { label: "Jogador · Obrigatório", ids: ["character", "monsters", "minigames", "chat"] },
     { label: "Jogador · Recomendado", ids: ["character-life", "creations", "guild", "cultures", "professions"] },
     { label: "Jogador · Opcional", ids: ["player-home", "profile", "codex", "help", "gacha", "inventory", "grimoire", "market", "pass", "ranking", "hall", "diary"] },
     { label: "Jogador · Lazer", ids: ["minigames"] },
@@ -1648,6 +1649,7 @@ function applyAvailableUpdate() {
 
 function handleEmergencyUpdate(settings = state.settings) {
   if (state.role === "admin") return;
+  state.lastPanicVersion = settings.panicVersion || "";
   persistDirtyForms();
   saveUpdateDrafts();
   const title = settings.emergencyTitle || "Atualização emergencial";
@@ -1676,7 +1678,7 @@ function handleEmergencyUpdate(settings = state.settings) {
       scheduleRender({ critical: true, reason: "emergency-maintenance" });
       return;
     }
-    window.location.reload();
+    if (notice) notice.querySelector("span").textContent = message + " Atualize a página quando estiver pronto." ;
   }, seconds * 1000);
 }
 
@@ -1694,7 +1696,9 @@ async function registerMillenniumServiceWorker() {
       });
     });
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (state.updateReloadRequested) window.location.reload();
+      if (!state.updateReloadRequested) return;
+      state.updateReloadRequested = false;
+      window.location.reload();
     });
   } catch (error) {
     console.warn("Service Worker indisponível:", error);
@@ -3680,6 +3684,7 @@ async function checkIdleTimeout() {
 }
 
 async function initFirebase() {
+  if (new URLSearchParams(location.search).get("preview") === "offline") return;
   state.firebaseReady = await loadFirebaseScripts();
   if (!state.firebaseReady) {
     showAuth();
@@ -5143,7 +5148,7 @@ function renderGroupedNavigation(nav, compact = false) {
 function renderMobileBottomNav(nav) {
   const preferred = state.role === "admin"
     ? ["admin-home", "admin-users", "ranking", "admin-requests", "admin-settings"]
-    : ["player-home", "profile", "roulette", "chat", "missions"];
+    : ["player-home", "profile", "monsters", "minigames", "chat"];
   const quick = preferred.map((id) => nav.find((item) => item.id === id)).filter(Boolean);
   return [
     ...quick.map((item) => `<button class="${state.view === item.id ? "active" : ""}" type="button" data-nav="${item.id}" title="${esc(item.label)}" ${state.view === item.id ? 'aria-current="page"' : ""}><span aria-hidden="true">${item.icon}</span><small>${item.label}</small></button>`),
@@ -5491,8 +5496,8 @@ function playerNextSteps(character) {
     },
     {
       title: getAffinity(character.affinityId) ? "Afinidade registrada" : "Role sua afinidade",
-      text: getAffinity(character.affinityId) ? getAffinity(character.affinityId).name : "Use essências na roleta. XP vem de missões e treinos, não de giros.",
-      nav: "roulette",
+      text: getAffinity(character.affinityId) ? getAffinity(character.affinityId).name : "A afinidade pertence ao personagem e não muda por giros.",
+      nav: "character",
       done: Boolean(getAffinity(character.affinityId)),
     },
     {
@@ -6209,6 +6214,7 @@ function mergedCharacterDraft(character = currentCharacter(), form = null) {
     realAge: character.realAge ?? "",
     raceId: character.raceId || "humano",
     classId: character.classId || "guerreiro",
+    affinityId: character.affinityId || "",
     kingdomId: character.kingdomId || "",
     regionId: character.regionId || "",
     cultureId: character.cultureId || character.culture || "",
@@ -6796,6 +6802,7 @@ function renderCharacterStep(step, draft, character) {
   if (step === 3) return `
     <div class="registration-stage"><div class="stage-heading"><span>03</span><div><p class="eyebrow">Formação</p><h2>Como você aprendeu a agir?</h2><p>Classe representa função e formação. Ela orienta possibilidades, não garante resultados.</p></div></div>
       <label class="wide"><span>Classe-base</span><select name="classId" data-character-preview="true">${optionList(state.content.classes, draft.classId)}</select></label>${registrationPreviewCard(classEntry, "Formação")}
+      ${character.affinityId ? `<p>Afinidade já registrada: <strong>${esc(getAffinity(character.affinityId)?.name || character.affinityId)}</strong></p>` : `<label class="wide"><span>Afinidade do personagem</span><select name="affinityId" required><option value="">Escolha uma afinidade</option>${optionList(STARTER_AFFINITIES.map(getAffinity).filter(Boolean), draft.affinityId)}</select><small>Escolha permanente na ficha, sem giros.</small></label>`}
       ${classEntry?.bonus ? `<div class="live-bonus"><span>Bônus automático</span><strong>${esc(bonusToText(classEntry.bonus))}</strong><small>Estratégia e contexto continuam determinando a cena.</small></div>` : ""}
     </div>`;
   if (step === 4) return `
@@ -7281,7 +7288,7 @@ function renderArenaShopMode(character) {
 }
 
 function renderMonsterModesChallenge(character, difficulty, energy, towerMaps, towerDraft, towerStage) {
-  const tab = ["dungeon", "arena", "boss", "shop", "tower"].includes(state.monsterModeTab) ? state.monsterModeTab : "dungeon";
+  const tab = ["dungeon", "arena", "boss", "shop", "tower"].includes(state.monsterModeTab) ? state.monsterModeTab : "tower";
   const freePets = freePetsForActivity(character);
   const petOptions = (field, includeEmpty = false) => `${includeEmpty ? `<option value="">Sem torre</option>` : ""}${freePets.map((pet) => `<option value="${esc(pet.instanceId)}" ${draftValue(towerDraft, field, "") === pet.instanceId ? "selected" : ""}>${esc(pet.name)} · ${esc(pet.rarity)} · ${"★".repeat(Number(pet.stars || 1))}</option>`).join("")}`;
   const tower = `<div class="monster-mode-grid"><article class="panel monster-mode-card wide"><div class="panel-heading"><div><p class="eyebrow">Defesa com monstros reais</p><h3>Tower Defense dos Vinculados</h3><p>O motor atual foi preservado, mas agora usa as instâncias, atributos, estrelas e sprites dos Monstros Vinculados.</p></div></div>${renderMonsterModeTeam(character, "tower")}<form class="form-stack compact-form" data-form="tower-defense"><label><span>Monstro 1</span><select name="towerPet1" ${freePets.length ? "" : "disabled"}>${freePets.length ? petOptions("towerPet1") : `<option>Nenhum monstro</option>`}</select></label><label><span>Monstro 2</span><select name="towerPet2">${petOptions("towerPet2", true)}</select></label><label><span>Monstro 3</span><select name="towerPet3">${petOptions("towerPet3", true)}</select></label><label><span>Monstro 4</span><select name="towerPet4">${petOptions("towerPet4", true)}</select></label><label><span>Mapa</span><select name="mapId">${towerMaps.map((map) => `<option value="${esc(map.id)}">${esc(map.name)} · ${esc(map.difficulty)}</option>`).join("")}</select></label><input type="hidden" name="difficulty" value="${esc(difficulty.id)}" /><input type="hidden" name="stageLevel" value="${FOUNDATIONS.clampLevel(state.minigameLevel)}" /><button class="primary-button" ${energy >= difficulty.cost && freePets.length && towerStage.unlocked ? "" : "disabled"}>${towerStage.unlocked ? `Iniciar · ${difficulty.cost} energia` : "Nível bloqueado"}</button></form></article></div>`;
@@ -11068,7 +11075,7 @@ const VIEW_RENDERERS = {
   creations: renderCreationsIntroduction,
   cultures: renderCultureCatalog,
   professions: renderProfessionCatalog,
-  roulette: renderRoulette,
+  roulette: renderCharacterForm,
   gacha: renderGacha,
   monsters: renderMonsters,
   minigames: renderMinigames,
@@ -11451,7 +11458,10 @@ function validateRegistrationStep(step, draft) {
     }
   }
   if (step === 2 && !required(draft.raceId)) return "Escolha uma raça para continuar.";
-  if (step === 3 && !required(draft.classId)) return "Escolha uma classe para continuar.";
+  if (step === 3) {
+    if (!required(draft.classId)) return "Escolha uma classe para continuar.";
+    if (!currentCharacter().affinityId && (!STARTER_AFFINITIES.includes(draft.affinityId) || !getAffinity(draft.affinityId))) return "Escolha a afinidade do personagem para continuar.";
+  }
   if (step === 4) {
     if (![draft.kingdomId, draft.regionId, draft.cultureId, draft.professionId].every(required)) return "Escolha reino, região, cultura e ofício.";
     if (draft.cultureId === "custom" && (!required(draft.customCultureName) || !required(draft.customCultureSummary))) return "Descreva a cultura personalizada.";
@@ -11552,6 +11562,7 @@ async function saveCharacter(form) {
       ...(await saveCharacterLocationPatch(normalized, { commit: false })),
       ...(await saveCharacterStatePatch(normalized, { commit: false })),
     };
+    if (!currentCharacter().affinityId) patch.affinityId = normalized.affinityId;
     await updateCharacter(state.user.uid, patch);
     state.character = { ...currentCharacter(), ...patch, ownerId: state.user.uid };
     state.characterDraft = null;
@@ -17273,8 +17284,7 @@ function wireEvents() {
         }
       }
       if (action === "toggle-profile-public") await toggleProfilePublic();
-      if (action === "roll-affinity") await rollAffinity(Number(button.dataset.qty || 1));
-      if (action === "choose-affinity") await chooseAffinity(button.dataset.affinityId);
+      if (["roll-affinity", "choose-affinity"].includes(action)) toast("A roda de afinidades foi desativada.");
       if (action === "gacha-tab") {
         state.gachaTab = button.dataset.tab;
         render();

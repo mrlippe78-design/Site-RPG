@@ -1,6 +1,6 @@
 const MILLENNIUM_BUILD = "3.6.4-r3.4";
 const PIXEL_ART_REVISION = "pixel-art-races-3";
-const UI_PATCH_REVISION = "race-identity-r3-4-worldlinks-3";
+const UI_PATCH_REVISION = "vigilia-1";
 const CACHE_PREFIX = "millennium-";
 const SHELL_CACHE = `millennium-shell-v${MILLENNIUM_BUILD}-${UI_PATCH_REVISION}`;
 // A revisão separada força a troca do cache de imagens sem alterar a versão
@@ -17,6 +17,7 @@ const MAX_DATA_ENTRIES = 40;
 const REQUIRED_SHELL = [
   "./",
   "./index.html",
+  "./css/vigilia.css",
   `./millennium-security-config.js?v=${MILLENNIUM_BUILD}`,
   `./millennium-security-bootstrap.js?v=${MILLENNIUM_BUILD}`,
   `./build-info.js?v=${MILLENNIUM_BUILD}`,
