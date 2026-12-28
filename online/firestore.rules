@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null; }
+  function bounded(max) { return request.query.limit != null && request.query.limit <= max; }
+  match /players/{uid} {
+   allow get: if signed();
+   allow list: if signed() && bounded(25);
+   allow create: if signed() && uid == request.auth.uid
+     && request.resource.data.keys().hasOnly(['name','affinity','score'])
+     && request.resource.data.name is string
+     && request.resource.data.name.size() >= 2
+     && request.resource.data.name.size() <= 32
+     && request.resource.data.affinity in ['Brasa','Maré','Pedra','Vento']
+     && request.resource.data.score is int && request.resource.data.score == 0;
+   allow update, delete: if false;
+  }
+  match /messages/{id} {
+   allow list: if signed() && bounded(40);
+   allow create: if signed()
+     && request.resource.data.keys().hasOnly(['uid','author','text','at'])
+     && request.resource.data.uid == request.auth.uid
+     && request.resource.data.author == get(/databases/$(database)/documents/players/$(request.auth.uid)).data.name
+     && request.resource.data.text is string
+     && request.resource.data.text.size() >= 1 && request.resource.data.text.size() <= 280
+     && request.resource.data.at == request.time;
+   allow get, update, delete: if false;
+  }
+ }
+}

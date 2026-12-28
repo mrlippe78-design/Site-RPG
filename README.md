@@ -9,3 +9,5 @@ O menu contém Chat, Criar personagem, Pets, Ranking, Perfil e Códex. Escolha u
 ## Desenvolvimento
 
 Execute `node build-offline.cjs` para recriar o arquivo portátil. Rode `node --test tests/*.test.mjs` para testar regras de prova e recompensas. O servidor local de desenvolvimento é opcional: `node preview.cjs`.
+
+Para a etapa compartilhada em desenvolvimento, veja [Laboratório multiplayer](online/README.md).
